@@ -17,7 +17,7 @@ page-layout: full
 # Who is caught with your tuna?
 
 ## A science communication project exploring trends of shark bycatch in the Eastern Pacific Ocean tuna purse seine fishery
-*Photo credit*: Save Our Seas\
+*Photo credit*: Colton Jones\
 *Data credit*: Inter-American Tropical Tuna Comission (IATTC) public domain data
 
 </div>
@@ -28,11 +28,13 @@ page-layout: full
 This Github Pages project uses IATTC public domain data to explore trends in shark bycatch while showcasing reproducible scientific communication tools. To prioritize maximum reproducability, I am predominantly using R packages, as this is the coding language most environmental researchers are familiar with already. Some of the code has some javascript sprinkled in for aesthetics and to showcase how R and javascript can work in tandem to create aesthetic plots, but I try to keep this to a minimum so the code doesn't get too complicated! For a javascript-heavy interactive figure, check out the [Fun with javascript](https://isabellagarfield.github.io/SciCom_project/content/test.html) page. 
 
 Tools used:
-- *Quarto tool:* [Lightbox](https://quarto.org/docs/output-formats/html-lightbox-figures.html) - click images for slideshow!
+
+- *Quarto tool:* 
+  - [Lightbox](https://quarto.org/docs/output-formats/html-lightbox-figures.html) - click images for slideshow!
 - *R packages:* 
-  - ggraph (tool hover)
+  - [ggiraph](https://r-graph-gallery.com/package/ggiraph.html) (tool hover)
   - [ggplotly](https://plotly.com/examples/) (another multi-function tool hover)
-  - gganimate (generating gifs)
+  - [gganimate](https://r-graph-gallery.com/package/gganimate.html) (generating gifs)
 
 
 ## Background
@@ -335,12 +337,29 @@ girafe(ggobj = tuna_map,
 
 Tuna purse seine fisheries don't just catch tuna. Sharks and rays represent key bycatch species that are often caught incidentally. Sharks are vulnerable due to their long life history traits, which can limit their ability to recovery from low population levels. While bycatch trends can indicate population declines, as most shark species have declined in catch over time, some population trends are more indicative of fleet dynamics. For example, the increase in silky shark bycatch is largely driven by the increase in the fleet's use of floating object sets (FADs). FADs tend to direct fishing effort further offshore into silky shark habitat. Further, silkies tend to be attracted to the aggregating ecology attracted to floating objects, increasing their fleet-selectivity. While silky sharks make up about 90% of the total bycatch abundance, they produce roughly one pup every 4 years, making them a bycatch species of particular concscern in this fishery. 
 
-```{r}
+```{r, eval = FALSE}
 #| echo: false
 #| message: false
 #| warning: false
 
 shark_dat <- read_csv("Data/Shark/PublicPSSharkFlag.csv") 
+shark_dat_LL <- read_csv("Data/Shark/PublicLlSharkNum.csv") 
+
+head(shark_dat_LL)
+shark_dat_2000_LL <- shark_dat_LL %>% filter(Year >= 2000) %>% group_by(Year) %>% summarize(silky = sum(FALn), blue = sum(BSHn), whitetip = sum(OCSn), hammerhead = sum(SPNn), thresher = sum(THRn))
+mean(shark_dat_2000_LL$silky) 
+  
+shark_dat_2000 <- shark_dat %>% filter(Year >= 2000) %>% group_by(Year) %>% summarize(silky = sum(FALn + SEPNn), blue = sum(BSHn), whitetip = sum(OCSn), hammerhead = sum(SPNn + SPZn + SPLn), thresher = sum(THRn), blacktip = sum(CCLn),various = sum(SKHn))
+mean(shark_dat_2000$silky) 
+
+
+#Silky: 25112
+#Blue: 78
+#Whitetip: 1101
+#hammerhead: 662.5
+#thresher: 245, 
+
+summary(shark_dat$Year)
 
 library(tidyverse)
 library(lubridate)
@@ -367,7 +386,7 @@ shark_long <- shark_dat %>%
       "SKHn" = "Shortfin mako",
       "SPLn" = "Sc Hammerhead",
       "SPNn" = "Smooth hammerhead",
-      "SPZn" = "Great hammerhead",
+      "SPZn" = "Smooth hammerhead",
       "THRn" = "Thresher shark"))
 
 # Identify the top 5 species by total captures
@@ -419,6 +438,64 @@ interactive_plot <- girafe(
 interactive_plot
 
 ```
+attempt 2
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+shark_dat <- read_csv("Data/Shark/PublicPSSharkFlag.csv") 
+
+shark_colors <- c(
+  "Silky sharks" = "#A6CEE3",
+  "Blue sharks" = "#1F78B4",
+  "Oceanic Whitetip sharks" = "#B2DF8A",
+  "Hammerhead sharks" = "#33A02C",
+  "Thresher sharks" = "#FB9A99",
+  "Unspecified sharks" = "#E31A1C"
+)
+
+shark_yearly <- shark_dat %>%
+#  filter(Year >= 2000) %>%
+  group_by(Year) %>%
+  summarize(
+    "Silky sharks" = sum(FALn + SEPNn, na.rm = TRUE),
+    "Blue sharks" = sum(BSHn, na.rm = TRUE),
+    "Oceanic Whitetip sharks" = sum(OCSn, na.rm = TRUE),
+    "Hammerhead sharks" = sum(SPNn + SPZn + SPLn, na.rm = TRUE),
+    "Thresher sharks" = sum(THRn, na.rm = TRUE),
+    #blacktip = sum(CCLn, na.rm = TRUE),
+    "Unspecified sharks" = sum(SKHn, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  pivot_longer(cols = -Year, names_to = "Species", values_to = "Captures")
+
+plot <- ggplot(
+  shark_yearly,
+  aes(x = as.numeric(as.character(Year)), y = Captures, color = Species, group = Species)) +
+  geom_line(linewidth = 0.4) +
+  geom_point_interactive(
+    aes(tooltip = paste0( #Deliniating information you want to show when you hover over fig
+        "Species: ", Species,
+        "\nYear: ", Year,
+        "\nCaptures: ", scales::comma(Captures)),
+      data_id = interaction(Species, Year)), size = 1.5) +
+  scale_x_continuous(breaks = scales::breaks_width(2), limits = c(1993, 2024)) +
+  scale_color_manual(values = shark_colors) +
+  theme_classic() +
+  theme(legend.position = "none") +
+  labs(x = "Year",y = "Number of captures", title = "Shark bycatch over time")
+
+interactive_plot <- girafe(
+  ggobj = plot,
+  options = list(
+    opts_hover(
+      css = "stroke-width:3px; opacity:1; transition:all 0.3s ease;"),
+    opts_hover_inv(css = "opacity:0.15;"),
+    opts_toolbar(saveaspng = FALSE)))
+
+interactive_plot #Make sure you have the final object to display figure
+```
 
 ```{r}
 #| echo: false
@@ -429,17 +506,35 @@ interactive_plot
 library(gganimate)
 library(gifski)
 
+#Adjust df to pivot long
+shark_yearly <- shark_dat %>%
+  filter(Year >= 2000) %>%
+  mutate(
+    "Silky sharks" = FALn + SEPNn,
+    "Blue sharks" = BSHn,
+    "Oceanic Whitetip sharks" = OCSn,
+    "Hammerhead sharks" = SPNn + SPZn + SPLn,
+    "Thresher sharks" = THRn,
+    #blacktip = CCLn,
+    "Unspecified sharks" = SKHn
+  ) %>%
+  pivot_longer(
+    cols = c("Silky sharks", "Blue sharks", "Oceanic Whitetip sharks", "Hammerhead sharks",
+             "Thresher sharks", "Unspecified sharks"),
+    names_to = "Species",
+    values_to = "Captures") 
 
-# Create animation
+
 # Create animation
 plot <- ggplot() +
   geom_sf(data = world_sf, fill = "lightgrey", color = "white") +
-  geom_point(data = shark_long %>%
+  geom_point(data = shark_yearly %>%
       filter(!is.na(Captures), Captures > 0, !is.na(LonC1), !is.na(LatC1)),
     aes(x = LonC1, y = LatC1, color = Species), alpha = 0.3, size = 0.2) +
   facet_wrap(~Species) +
+  scale_color_manual(values = shark_colors) +
   coord_sf(xlim = c(-155, -60), ylim = c(-30, 40), expand = FALSE) +
-  theme_ipsum() +
+  theme_classic() +
   labs(title = "Year: {current_frame}", x = "Longitude", y = "Latitude", color = "Shark species") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),
         legend.position = "none") +
