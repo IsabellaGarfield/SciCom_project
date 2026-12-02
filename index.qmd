@@ -17,8 +17,8 @@ page-layout: full
 # Who is caught with your tuna?
 
 ## A science communication project exploring trends of shark bycatch in the Eastern Pacific Ocean tuna purse seine fishery
-*Photo credit*: Colton Jones\
-*Data credit*: Inter-American Tropical Tuna Comission (IATTC) public domain data
+Photo credit: Colton Jones\
+Data credit: Inter-American Tropical Tuna Comission (IATTC) public domain data
 
 </div>
 
@@ -75,7 +75,7 @@ To catch tuna on this scale, commercial fisheries operating in this region rely 
 :::
 :::
 
-This fishery has roughly ten actively participating countries. Ecuador catches the largest quantity of tuna, and the largest proportion of Bigeye and Skipjack tuna of all member countries. However, Mexico catches the largest proportion of Yellowfin tuna, largely due to closer proximity to the Costa Rica Dome (see [Dolphin Sets](http://localhost:7860/#dolphin-sets) for more context). 
+This fishery has roughly ten actively participating countries. Ecuador catches the largest quantity of tuna, and the largest proportion of Bigeye and Skipjack tuna of all member countries. However, Mexico catches the largest proportion of Yellowfin tuna, largely due to closer proximity to the Costa Rica Dome. 
 
 ```{r}
 #| echo: false
@@ -176,11 +176,7 @@ p1 <- ggplot(bar_data, aes(x = Country, y = total_t,
   scale_fill_manual(values = country_colors) +
   scale_y_continuous(labels = scales::comma) +
   theme_minimal() +
-  theme(
-  axis.title.y = element_blank(),
-  axis.title.x = element_text(),
-  legend.position = "none"
-) +
+  theme(axis.title.y = element_blank(), axis.title.x = element_text(), legend.position = "none") + #no legend
 labs(y = "Total tuna (metric tons)") #Because we used coord_flip earlier, this is technically the y axis, not the x axis
 
 
@@ -188,24 +184,27 @@ labs(y = "Total tuna (metric tons)") #Because we used coord_flip earlier, this i
 data.2_species <- data.2_filt %>%
   group_by(EspeciesSpecies, Country) %>%
   summarize(t = sum(t)) %>%
-  filter(EspeciesSpecies %in% c("BET", "YFT", "SKJ")) #BET = Bigeye tuna, YFT = Yellowfin tuna, SKJ = Skipjack tuna
+  filter(EspeciesSpecies %in% c("BET", "YFT", "SKJ")) %>%  #BET = Bigeye tuna, YFT = Yellowfin tuna, SKJ = Skipjack tuna
+  mutate(EspeciesSpecies = case_match(
+    EspeciesSpecies, 
+    "BET" ~ "Bigeye",
+    "YFT" ~ "Yellowfin",
+    "SKJ" ~ "Skipjack"))
 
 p2 <- ggplot(
   data.2_species,
-  aes(
-    x = EspeciesSpecies,
+  aes(x = EspeciesSpecies,
     y = t, #tons of tuna
     fill = Country,
     group = Country,
     tooltip = Country, #Pop up country name
-    data_id = Country #connecting the country data across the figures
-    )) +
+    data_id = Country)) + #connecting the country data across the figures
   geom_col_interactive(position = "fill") +
   scale_color_manual(values = country_colors) +
   scale_y_continuous(labels = scales::comma) +
   theme_classic() +
-  theme(legend.position = "none") +
-  labs(x = "Year", y = "Total", color = "Country")
+  theme(legend.position = "none", axis.text = element_text(size = 9), axis.title = element_text(size = 9)) +
+  labs(x = "", y = "% caught (metric tons)", color = "Country") 
 
 # Create the third chart (map)
 world_sf <- world_sf %>%
@@ -218,10 +217,14 @@ p3 <- ggplot() +
   scale_fill_manual(values = country_colors) + #adding the country color pallet defined above
   coord_sf(crs = st_crs(3857)) + # applying the WGS 84 projection, standard for full world map
   theme_void() + #theme cleans up final fig
-  theme(legend.position = "none") #GET RID OF THAT LEGEND BLEH
+  theme(legend.position = "none") + #GET RID OF THAT LEGEND BLEH
+  labs(caption = "Made with ggiraph")
 
 # Combine the plots
-combined_plot <- (p1 + p2) / p3 + plot_layout(heights = c(1, 2))
+
+combined_plot <- (p1 + p2) / p3 +
+  plot_layout(heights = c(1, 2))
+
 
 # Create the interactive plot
 interactive_plot <- girafe(ggobj = combined_plot)
@@ -229,26 +232,62 @@ interactive_plot <- girafe(ggobj = combined_plot)
 interactive_plot <- girafe_options(
   interactive_plot,
   opts_hover(css = ""), #this is where you would put a boarder around the hover (something like: stroke: black; stroke-width: 1.5px;) but the boarder on the map is a bit clunky
-  opts_hover_inv(css = "fill: lightgrey; stroke: white;")
-)
+  opts_hover_inv(css = "fill: lightgrey; stroke: white;"))
+
 # Display the interactive plot
 interactive_plot
 ```
 
 
+### Tuna purse seines in this region use three primary types of catch methods. 
 
-Tuna purse seines in this region use three primary types of catch methods. 
+::: {.callout-tip icon=false}
+## 1. Object sets
 
-#### Object sets
-Object sets refer to any time tuna are encircled around a floating object, whether it is a specially-manufactured floating object device or simply opportunistically-found floating logs. This method has become the most popular set-type used in the fishery largely due to advanced gps and remote fish-finder technology that allow fishers to see the tuna composition on their floating objects before they transit to it. 
+::: {.columns}
+::: {.column width="60%"}
+Object sets refer to any time tuna are encircled around a floating object, whether it is a specially-manufactured floating object device or simply opportunistically-found floating logs.
 
-#### Dolphin sets
-The eastern Pacific ocean is the only place in the world where tuna and dolphin co-associate, primarily in a productive region called the Costa Rica Dome. Fishers have learned to encircle a pod of dolphins to capture the school of tuna that are traveling with them, which is called a dolphin set. Fishers employ a 'backdown method' to release dolphins at one end of the net while still retaining the tuna. Historically, many dolphins died during this process, but sustainable practices and gear were developed after public pressure in the early 2000s that reduced dolphin mortality to near-zero levels. 
+Object sets attract fish and tuna to the surface, making it easier for fishers to find tuna schools (largely skipjack and bigeye). This method has become the most popular set-type used in the fishery largely due to advanced GPS and remote fish-finder technology that allow fishers to see the tuna composition on their floating objects before they transit to it.
+:::
 
-#### Free school sets
-The third method is a 'free-school set', which refers to when fishers find a free-swimming school of tuna. Often, fishers will use bird radar to find feeding frenzies at sea, which typically indicates the presence of tuna schools. 
+::: {.column width="40%"}
+![Credit: NOAA](images/obj_sets.png){width="60%"}
+:::
+:::
+:::
 
-Below is a figure showing the change in set type use by the eastern Pacific purse seine fishery, showing the growth in object set use over time. 
+::: {.callout-tip icon=false}
+## 2. Dolphin sets
+
+::: {.columns}
+::: {.column width="60%"}
+The eastern Pacific ocean is the only place in the world where tuna and dolphin co-associate, primarily in a productive region called the Costa Rica Dome. Fishers have learned to encircle a pod of dolphins to capture the school of tuna that are traveling with them, which is called a dolphin set. Fishers employ a 'backdown method' to release dolphins at one end of the net while still retaining the tuna. 
+
+Historically, dolphins represented the highest bycatch mortality species. Recent sustainable and ethical practices were developed after public pressure in the early 2000s that reduced dolphin mortality to near-zero levels. However, continued impact from stress and calf separation on populations are not known despite this practice continuing. This method is the dominant practice targeting yellowfin tuna. 
+:::
+
+::: {.column width="40%"}
+![Credit: Earth Trust](images/dolphin_ET.jpg){width="60%"}
+:::
+:::
+:::
+
+
+::: {.callout-tip icon=false}
+## 3. Free school sets
+::: {.columns}
+::: {.column width="60%"}
+The third method is a 'free-school set', which refers to when fishers find a free-swimming school of tuna. Often, fishers will use bird radar to find feeding frenzies at sea, which typically indicates the presence of tuna schools. This method predominantly targets skipjack tuna. 
+:::
+::: {.column width="40%"}
+![Credit: Ray Harrington](images/Harrington_tuna.jpeg){width="60%"}
+:::
+:::
+:::
+
+
+*Below is a figure showing the change in set type use by the eastern Pacific purse seine fishery, showing the growth in object set use over time.* 
 
 ```{r}
 #| echo: false
@@ -266,15 +305,15 @@ set_data <- read_csv("Data/Mobulid/sum_set_year.csv") %>%
 
 # Create figure
 sets_over_time <- ggplot(set_data, aes(x = Year)) +
-  geom_line(aes(y = OBJ, color = "Object sets")) +
-  geom_line(aes(y = NOA, color = "Non-associated sets")) +
-  geom_line(aes(y = DEL, color = "Dolphin sets")) +
+  geom_line(aes(y = OBJ, color = "Object sets"), size = 1) +
+  geom_line(aes(y = NOA, color = "Non-associated sets"), size = 1) +
+  geom_line(aes(y = DEL, color = "Dolphin sets"), size = 1) +
   scale_color_manual(values = set_colors) +
+  theme_classic() +
   labs(title = "Trends of set-type use in the EPO tuna purse seine fishery",
-    x = "Year", y = "Number of Sets", color = "Set Type") +
-  theme_classic()
+    x = "Year", y = "Number of Sets", color = "Set Type", caption = "Made with ggplotly") 
 
-ggplotly(sets_over_time)
+ggplotly(sets_over_time) 
 ```
 
 \
@@ -301,6 +340,11 @@ tuna <- read_csv("Data/Tuna/PublicPSTunaSetType.csv") %>%
     !is.na(LonC1)
   ) %>%
   mutate(SetType = factor(SetType, levels = c("OBJ", "DEL", "NOA"))) %>%
+  mutate(SetType = case_match(
+    SetType, 
+    "OBJ" ~ "Object sets",
+    "DEL" ~ "Dolphin sets",
+    "NOA" ~ "Non-associated sets")) %>%
   mutate(SetID = row_number()) %>%
   mutate(total_mt = rowSums(across(c(YFT, SKJ, BET)), na.rm = TRUE))
   
@@ -309,27 +353,26 @@ tuna <- read_csv("Data/Tuna/PublicPSTunaSetType.csv") %>%
 tuna_map <- ggplot() +
   geom_polygon(data = map_data("world"), aes(x = long, y = lat, group = group), fill = "grey90", color = "white") +
   geom_point_interactive(data = tuna,
-    aes(x = LonC1, y = LatC1, color = SetType, alpha = total_mt,
-    tooltip = paste0("Total tuna captured (mt): ", total_mt), data_id = SetID),
-    size = 0.2) +
+    aes(x = LonC1, y = LatC1, color = SetType, alpha = total_mt, size = total_mt,
+    tooltip = paste0("Total tuna captured (mt): ", total_mt), data_id = SetID)) +
+  scale_alpha_continuous(range = c(0, 1), trans = "sqrt", guide = "none") +
+  scale_size_continuous(range = c(0, 1), trans = "sqrt", guide = "none") +
   scale_color_manual(
-    values = c("OBJ" = "#0072B2", "DEL" = "#D55E00", "NOA" = "#009E73"),
-    labels = c("OBJ" = "Object-associated","DEL" = "Dolphin-associated", "NOA" = "Non-associated"),
+    values = set_colors,
+    #labels = c("OBJ" = "Object-associated","DEL" = "Dolphin-associated", "NOA" = "Non-associated"),
     name = "Set type") +
-  coord_fixed(
-    xlim = c(-155, -60),
-    ylim = c(-30, 35),
-    expand = FALSE) +
-  facet_wrap(~SetType) +
+  coord_fixed(xlim = c(-155, -60), ylim = c(-30, 35), expand = FALSE) + #expand removes white space
+  facet_wrap(~SetType) + #different plots for different set types
   theme_classic() +
   theme(legend.position = "none") +
-  labs(title = "Geographic distribution of tuna fishing sets",
-    x = "Longitude", y = "Latitude")
+  labs(title = "Geographic distribution of tuna fishing sets", x = "Longitude", y = "Latitude", caption = "Made with ggiraph")
+
+
 
 #now to animate with the interactive hover!
 girafe(ggobj = tuna_map, 
        width_svg = 10, height_svg = 4.5, width = 1, height = 0.45, #This is just to reduce figure spacing display in quarto
-       options = list(opts_hover(css = "stroke:black;stroke-width:1px;"), opts_tooltip(opacity = 0.9))) #Animation line connecting the tooltip code from the ggplot above
+       options = list(opts_hover(css = "stroke:black;stroke-width:1px;"), opts_tooltip(opacity = 0.9), opts_hover_inv(css = "opacity:0.15;"))) #Animation line connecting the tooltip code from the ggplot above
 ```
 
 
@@ -337,108 +380,6 @@ girafe(ggobj = tuna_map,
 
 Tuna purse seine fisheries don't just catch tuna. Sharks and rays represent key bycatch species that are often caught incidentally. Sharks are vulnerable due to their long life history traits, which can limit their ability to recovery from low population levels. While bycatch trends can indicate population declines, as most shark species have declined in catch over time, some population trends are more indicative of fleet dynamics. For example, the increase in silky shark bycatch is largely driven by the increase in the fleet's use of floating object sets (FADs). FADs tend to direct fishing effort further offshore into silky shark habitat. Further, silkies tend to be attracted to the aggregating ecology attracted to floating objects, increasing their fleet-selectivity. While silky sharks make up about 90% of the total bycatch abundance, they produce roughly one pup every 4 years, making them a bycatch species of particular concscern in this fishery. 
 
-```{r, eval = FALSE}
-#| echo: false
-#| message: false
-#| warning: false
-
-shark_dat <- read_csv("Data/Shark/PublicPSSharkFlag.csv") 
-shark_dat_LL <- read_csv("Data/Shark/PublicLlSharkNum.csv") 
-
-head(shark_dat_LL)
-shark_dat_2000_LL <- shark_dat_LL %>% filter(Year >= 2000) %>% group_by(Year) %>% summarize(silky = sum(FALn), blue = sum(BSHn), whitetip = sum(OCSn), hammerhead = sum(SPNn), thresher = sum(THRn))
-mean(shark_dat_2000_LL$silky) 
-  
-shark_dat_2000 <- shark_dat %>% filter(Year >= 2000) %>% group_by(Year) %>% summarize(silky = sum(FALn + SEPNn), blue = sum(BSHn), whitetip = sum(OCSn), hammerhead = sum(SPNn + SPZn + SPLn), thresher = sum(THRn), blacktip = sum(CCLn),various = sum(SKHn))
-mean(shark_dat_2000$silky) 
-
-
-#Silky: 25112
-#Blue: 78
-#Whitetip: 1101
-#hammerhead: 662.5
-#thresher: 245, 
-
-summary(shark_dat$Year)
-
-library(tidyverse)
-library(lubridate)
-library(ggiraph)
-library(hrbrthemes)
-
-shark_species <- c(
-  "FALn", "BSHn", "CCLn", "OCSn", "SEPNn",
-  "SKHn", "SPLn", "SPNn", "SPZn", "THRn"
-)
-
-# Pivot species while retaining the original set-level coordinates
-shark_long <- shark_dat %>%
-  mutate(Date = make_date(Year, Month, 1), Year = as.integer(Year)) %>%
-  pivot_longer(cols = all_of(shark_species), names_to = "Species", values_to = "Captures") %>%
-  mutate(
-    Species = recode(
-      Species,
-      "FALn" = "Silky shark",
-      "BSHn" = "Blue shark",
-      "CCLn" = "Blacktip shark",
-      "OCSn" = "Oceanic whitetip shark",
-      "SEPNn" = "Pelagic thresher shark",
-      "SKHn" = "Shortfin mako",
-      "SPLn" = "Sc Hammerhead",
-      "SPNn" = "Smooth hammerhead",
-      "SPZn" = "Smooth hammerhead",
-      "THRn" = "Thresher shark"))
-
-# Identify the top 5 species by total captures
-species_order <- shark_long %>%
-  group_by(Species) %>%
-  summarise(total_captures = sum(Captures, na.rm = TRUE), .groups = "drop") %>%
-  slice_max(order_by = total_captures, n = 5, with_ties = FALSE) %>%
-  pull(Species)
-
-# Keep only the top 5 species
-shark_long <- shark_long %>%
-  filter(Species %in% species_order) %>%
-  mutate(
-    Species = factor(Species, levels = species_order),
-    Year = factor(Year, levels = sort(unique(Year)))) 
-
-shark_yearly <- shark_long %>%
-  group_by(Year, Species) %>%
-  summarise(Captures = sum(Captures, na.rm = TRUE), .groups = "drop")
-
-plot <- ggplot(
-  shark_yearly,
-  aes(x = as.numeric(as.character(Year)), y = Captures, color = Species, group = Species)) + 
-   # tooltip = paste0("Species: ", Species, "\nYear: ", Year, "\nCaptures: ", Captures),
-   # data_id = interaction(Species, Year))) +
-  geom_line(linewidth = 0.4) +
-geom_point_interactive(aes(
-    tooltip = paste0(
-      "Species: ", Species,
-      "\nYear: ", Year,
-      "\nCaptures: ", scales::comma(Captures)),
-    data_id = interaction(Species, Year)),
-  size = 1.5) +
- # facet_wrap(~Species, ncol = 1) +
-  scale_x_continuous(breaks = scales::breaks_width(2),
-                     limits = c(1995, 2024)) + #skip x axis labels for every two years
-  scale_color_brewer(palette = "Paired") +
-  theme_classic() +
-  theme(legend.position = "none") +
-  labs(x = "Year", y = "Number of captures", title = "Shark captures over time: Top 5 shark species")
-
-interactive_plot <- girafe(
-  ggobj = plot,
-  options = list(opts_hover(css = "stroke-width:3px; opacity:1; transition:all 0.3s ease;"),
-    opts_hover_inv(css = "opacity:0.15;"),
-    opts_toolbar(saveaspng = FALSE)))
-
-
-interactive_plot
-
-```
-attempt 2
 ```{r}
 #| echo: false
 #| message: false
@@ -484,7 +425,7 @@ plot <- ggplot(
   scale_color_manual(values = shark_colors) +
   theme_classic() +
   theme(legend.position = "none") +
-  labs(x = "Year",y = "Number of captures", title = "Shark bycatch over time")
+  labs(x = "Year",y = "Number of captures", title = "Shark bycatch over time", caption = "Made with ggiraph")
 
 interactive_plot <- girafe(
   ggobj = plot,
@@ -535,7 +476,7 @@ plot <- ggplot() +
   scale_color_manual(values = shark_colors) +
   coord_sf(xlim = c(-155, -60), ylim = c(-30, 40), expand = FALSE) +
   theme_classic() +
-  labs(title = "Year: {current_frame}", x = "Longitude", y = "Latitude", color = "Shark species") +
+  labs(title = "Year: {current_frame}", x = "Longitude", y = "Latitude", color = "Shark species", caption = "Made with gganimate") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),
         legend.position = "none") +
   transition_manual(Year)
@@ -543,4 +484,7 @@ plot <- ggplot() +
 plot
 animate(plot)
 ```
-When it comes to bycatch, RFMOs tend to address bycatch after the capture has occured rather than preventing the initial capture. For example, IATTC provides best handling practices for captured shark release, which aims to reduce the proportion of sharks that die after a capture event. However, with increased use fishing methods that select for shark capture, continued impact on local populations will continue.
+
+Silky sharks make up the dominant shark bycatch species caught by the eastern tropical Pacific purse seine fishery. Shark bycatch has increased substantially in recent decades - however, this does not indicate a population increase. Rather, this increase has been associated with an increase in fleet use of object sets, which disproportionately attract sharks to tuna schools and increase probability of capture. While IATTC promotes best handling practices in an effort to reduce post-release mortality rates of captured sharks, 92% of silky sharks still die due to the physical trauma induced by the capture process (Eddy et al., 2016). Probability of mortality has been shown to increase with an increase of tuna caught alongside the sharks, indicating reduction of initial capture is ultimately most effective in reducing mortality than addressing post-capture practices. Without efforts to reduce initial capture, substantial impacts on these vulnerable high seas sharks will continue. 
+
+![Silky shark (credit: FIU)](images/silky_FIU.jpg)
