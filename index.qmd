@@ -348,13 +348,36 @@ tuna <- read_csv("Data/Tuna/PublicPSTunaSetType.csv") %>%
   mutate(SetID = row_number()) %>%
   mutate(total_mt = rowSums(across(c(YFT, SKJ, BET)), na.rm = TRUE))
   
+#We have to sample the data because its just TOO MUCH! ggiraph is throwing up so we need to make this a little more digestible by sampling 40% of the data
+set.seed(123)
+
+tuna_sample <- tuna %>%
+  group_by(SetType) %>%
+  slice_sample(prop = 0.3) %>%
+  ungroup() %>%
+  mutate(
+    catch_group = cut(
+      total_mt,
+      breaks = seq(0, ceiling(max(total_mt, na.rm = TRUE) / 40) * 40, by = 40), #making 40mt bins for the hover tool later
+      include.lowest = TRUE),
+    hover_group = paste(SetType, catch_group, sep = "_"))
+
 #Have to pivot df long to plot multiple species on the same figure
 
 tuna_map <- ggplot() +
   geom_polygon(data = map_data("world"), aes(x = long, y = lat, group = group), fill = "grey90", color = "white") +
-  geom_point_interactive(data = tuna,
-    aes(x = LonC1, y = LatC1, color = SetType, alpha = total_mt, size = total_mt,
-    tooltip = paste0("Total tuna captured (mt): ", total_mt), data_id = SetID)) +
+  geom_point_interactive(
+  data = tuna_sample,
+  aes(
+    x = LonC1,
+    y = LatC1,
+    color = SetType,
+    size = total_mt,
+    tooltip = paste0("Total tuna captured (mt): ", round(total_mt, 1)),
+    data_id = hover_group
+  ),
+  alpha = 0.8
+) +
   scale_alpha_continuous(range = c(0, 1), trans = "sqrt", guide = "none") +
   scale_size_continuous(range = c(0, 1), trans = "sqrt", guide = "none") +
   scale_color_manual(
@@ -365,8 +388,7 @@ tuna_map <- ggplot() +
   facet_wrap(~SetType) + #different plots for different set types
   theme_classic() +
   theme(legend.position = "none") +
-  labs(title = "Geographic distribution of tuna fishing sets", x = "Longitude", y = "Latitude", caption = "Made with ggiraph")
-
+  labs(title = "Geographic distribution of tuna fishing sets (2010 - 2025)", x = "Longitude", y = "Latitude", caption = "Points represent cumulative metric tons of tuna captured in each 1 degree x 1 deegree space. Highlighted dots represent points within 40 metric tons of each other. Made with ggiraph")
 
 
 #now to animate with the interactive hover!
