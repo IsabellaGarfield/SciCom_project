@@ -4,7 +4,7 @@
     "href": "index.html",
     "title": "Who is caught with your tuna?",
     "section": "",
-    "text": "Photo credit: Colton Jones\nData credit: Inter-American Tropical Tuna Comission (IATTC) public domain data\nThis Github Pages project uses IATTC public domain data to explore trends in shark bycatch while showcasing reproducible scientific communication tools. To prioritize maximum reproducability, I am predominantly using R packages, as this is the coding language most environmental researchers are familiar with already. Some of the code has some javascript sprinkled in for aesthetics and to showcase how R and javascript can work in tandem to create aesthetic plots, but I try to keep this to a minimum so the code doesn’t get too complicated! For a javascript-heavy interactive figure, check out the Fun with javascript page.\nTools used:"
+    "text": "Photo credit: Colton Jones\nData credit: Inter-American Tropical Tuna Comission (IATTC) public domain data\nThis Github Pages project uses IATTC public domain data to explore trends in shark bycatch while showcasing reproducible scientific communication tools. To prioritize maximum reproducability, I am predominantly using R packages, as this is the coding language most environmental researchers are familiar with already. Some of the code has some javascript sprinkled in for aesthetics and to showcase how R and javascript can work in tandem to create aesthetic plots, but I try to keep this to a minimum so the code doesn’t get too complicated!\nTools used:"
   },
   {
     "objectID": "index.html#a-science-communication-project-exploring-trends-of-shark-bycatch-in-the-eastern-pacific-ocean-tuna-purse-seine-fishery",
@@ -33,20 +33,6 @@
     "title": "Who is caught with your tuna?",
     "section": "Bycatch",
     "text": "Bycatch\nTuna purse seine fisheries don’t just catch tuna. Sharks and rays represent key bycatch species that are often caught incidentally. Sharks are vulnerable due to their long life history traits, which can limit their ability to recovery from low population levels. While bycatch trends can indicate population declines, as most shark species have declined in catch over time, some population trends are more indicative of fleet dynamics. For example, the increase in silky shark bycatch is largely driven by the increase in the fleet’s use of floating object sets (FADs). FADs tend to direct fishing effort further offshore into silky shark habitat. Further, silkies tend to be attracted to the aggregating ecology attracted to floating objects, increasing their fleet-selectivity. While silky sharks make up about 90% of the total bycatch abundance, they produce roughly one pup every 4 years, making them a bycatch species of particular concscern in this fishery.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSilky sharks make up the dominant shark bycatch species caught by the eastern tropical Pacific purse seine fishery. Shark bycatch has increased substantially in recent decades - however, this does not indicate a population increase. Rather, this increase has been associated with an increase in fleet use of object sets, which disproportionately attract sharks to tuna schools and increase probability of capture. While IATTC promotes best handling practices in an effort to reduce post-release mortality rates of captured sharks, 92% of silky sharks still die due to the physical trauma induced by the capture process (Eddy et al., 2016). Probability of mortality has been shown to increase with an increase of tuna caught alongside the sharks, indicating reduction of initial capture is ultimately most effective in reducing mortality than addressing post-capture practices. Without efforts to reduce initial capture, substantial impacts on these vulnerable high seas sharks will continue.\n\n\n\nSilky shark (credit: FIU)"
-  },
-  {
-    "objectID": "content/test.html",
-    "href": "content/test.html",
-    "title": "",
-    "section": "",
-    "text": "Manta and Devil rays (mobulids) are captured as bycatch by the EPO tuna purse seine fishery. Catch rates have declined on average over time, possibly due to changes in fishing practices, reporting requirements, and/or declining populations."
-  },
-  {
-    "objectID": "content/test.html#catch-trends",
-    "href": "content/test.html#catch-trends",
-    "title": "",
-    "section": "",
-    "text": "Manta and Devil rays (mobulids) are captured as bycatch by the EPO tuna purse seine fishery. Catch rates have declined on average over time, possibly due to changes in fishing practices, reporting requirements, and/or declining populations."
   },
   {
     "objectID": "content/About.html",
