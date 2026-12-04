@@ -15,9 +15,7 @@ website:
 
       - text: How-To
         href: content/About.qmd
-        
-      - text: Fun with javascript
-        href: content/test.qmd
+
         
     tools: 
       - icon: globe
