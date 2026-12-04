@@ -25,7 +25,7 @@ Data credit: Inter-American Tropical Tuna Comission (IATTC) public domain data
 :::
 \
 
-This Github Pages project uses IATTC public domain data to explore trends in shark bycatch while showcasing reproducible scientific communication tools. To prioritize maximum reproducability, I am predominantly using R packages, as this is the coding language most environmental researchers are familiar with already. Some of the code has some javascript sprinkled in for aesthetics and to showcase how R and javascript can work in tandem to create aesthetic plots, but I try to keep this to a minimum so the code doesn't get too complicated! For a javascript-heavy interactive figure, check out the [Fun with javascript](https://isabellagarfield.github.io/SciCom_project/content/test.html) page. 
+This Github Pages project uses IATTC public domain data to explore trends in shark bycatch while showcasing reproducible scientific communication tools. To prioritize maximum reproducability, I am predominantly using R packages, as this is the coding language most environmental researchers are familiar with already. Some of the code has some javascript sprinkled in for aesthetics and to showcase how R and javascript can work in tandem to create aesthetic plots, but I try to keep this to a minimum so the code doesn't get too complicated! 
 
 Tools used:
 
