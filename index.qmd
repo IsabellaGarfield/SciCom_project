@@ -374,10 +374,7 @@ tuna_map <- ggplot() +
     color = SetType,
     size = total_mt,
     tooltip = paste0("Total tuna captured (mt): ", round(total_mt, 1)),
-    data_id = hover_group
-  ),
-  alpha = 0.8
-) +
+    data_id = hover_group), alpha = 0.8) +
   scale_alpha_continuous(range = c(0, 1), trans = "sqrt", guide = "none") +
   scale_size_continuous(range = c(0, 1), trans = "sqrt", guide = "none") +
   scale_color_manual(
